@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: university-services-postgres
+    environment:
+      POSTGRES_DB: university_services
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - university_services_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d university_services']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  university_services_data:

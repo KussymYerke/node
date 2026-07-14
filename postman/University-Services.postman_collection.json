@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "University Services Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "applicationId", "value": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Version",
+      "request": { "method": "GET", "url": "{{baseUrl}}/version" }
+    },
+    {
+      "name": "List applications",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/applications?status=DRAFT&page=1&limit=20&sort=createdAt:desc"
+      }
+    },
+    {
+      "name": "Get application",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/applications/{{applicationId}}" }
+    },
+    {
+      "name": "Create application",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentId\": \"33333333-3333-4333-8333-333333333333\",\n  \"programCode\": \"SE-BSC\",\n  \"motivation\": \"I want to study software engineering and build reliable digital products.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/applications"
+      }
+    },
+    {
+      "name": "Update application",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\",\n  \"rejectionReason\": \"Required documents were not provided.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/applications/{{applicationId}}"
+      }
+    },
+    {
+      "name": "Delete application",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/applications/{{applicationId}}" }
+    }
+  ]
+}
