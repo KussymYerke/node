@@ -1,63 +1,22 @@
-import cors from 'cors';
-import express, { type Express } from 'express';
-import helmet from 'helmet';
-import { env } from './config/env.js';
-import { errorHandlerMiddleware } from './common/middleware/error-handler.middleware.js';
-import { notFoundMiddleware } from './common/middleware/not-found.middleware.js';
-import { requestContextMiddleware } from './common/middleware/request-context.middleware.js';
-import { requestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
-import { createApplicationRouter } from './modules/applications/routes/application.routes.js';
+import express from 'express';
+import { errorHandler } from './common/middleware/error-handler.js';
+import { notFoundHandler } from './common/middleware/not-found.js';
+import { requestIdMiddleware } from './common/middleware/request-id.js';
+import { requestLogger } from './common/middleware/request-logger.js';
+import { applicationRouter } from './modules/applications/application.routes.js';
+import { databaseRouter } from './modules/database/database.routes.js';
+import { healthRouter } from './modules/health/health.routes.js';
 
-export interface CreateAppOptions {
-  seedApplications?: boolean;
-}
+export const app = express();
 
-export function createApp(options: CreateAppOptions = {}): Express {
-  const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '1mb' }));
+app.use(requestIdMiddleware);
+app.use(requestLogger);
 
-  app.disable('x-powered-by');
-  app.use(requestContextMiddleware);
-  app.use(requestLoggerMiddleware);
-  app.use(helmet());
-  app.use(
-    cors({
-      origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
-      credentials: true,
-    }),
-  );
-  app.use(express.json({ limit: '1mb' }));
+app.use(healthRouter);
+app.use('/database', databaseRouter);
+app.use('/applications', applicationRouter);
 
-  app.get('/health', (request, response) => {
-    response.status(200).json({
-      success: true,
-      data: {
-        status: 'ok',
-        uptimeSeconds: Math.floor(process.uptime()),
-        timestamp: new Date().toISOString(),
-      },
-      requestId: request.requestId,
-    });
-  });
-
-  app.get('/version', (request, response) => {
-    response.status(200).json({
-      success: true,
-      data: {
-        name: 'university-services-backend',
-        version: env.APP_VERSION,
-        environment: env.NODE_ENV,
-      },
-      requestId: request.requestId,
-    });
-  });
-
-  app.use(
-    '/api/applications',
-    createApplicationRouter({ seed: options.seedApplications ?? true }),
-  );
-
-  app.use(notFoundMiddleware);
-  app.use(errorHandlerMiddleware);
-
-  return app;
-}
+app.use(notFoundHandler);
+app.use(errorHandler);

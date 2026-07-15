@@ -1,46 +1,24 @@
-import { createServer } from 'node:http';
-import { createApp } from './app.js';
+import { app } from './app.js';
 import { env } from './config/env.js';
+import { closePostgresPool } from './database/postgres.js';
 
-const app = createApp();
-const server = createServer(app);
-
-server.listen(env.PORT, () => {
-  console.log(
-    JSON.stringify({
-      level: 'info',
-      message: 'Server started',
-      port: env.PORT,
-      environment: env.NODE_ENV,
-    }),
-  );
+const server = app.listen(env.PORT, () => {
+  console.info(`University Services Backend started on http://localhost:${env.PORT}`);
 });
 
-function shutdown(signal: NodeJS.Signals): void {
-  console.log(JSON.stringify({ level: 'info', message: 'Graceful shutdown started', signal }));
+async function shutdown(signal: string): Promise<void> {
+  console.info(`${signal} received. Starting graceful shutdown.`);
 
-  server.close((error) => {
+  server.close(async (error) => {
     if (error) {
-      console.error(JSON.stringify({ level: 'error', message: error.message }));
-      process.exit(1);
+      console.error('HTTP server shutdown failed', error);
+      process.exitCode = 1;
     }
 
-    console.log(JSON.stringify({ level: 'info', message: 'Server stopped' }));
-    process.exit(0);
+    await closePostgresPool();
+    process.exit();
   });
-
-  setTimeout(() => {
-    console.error(JSON.stringify({ level: 'error', message: 'Forced shutdown after timeout' }));
-    process.exit(1);
-  }, 10_000).unref();
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
-process.on('unhandledRejection', (reason) => {
-  console.error(JSON.stringify({ level: 'error', message: 'Unhandled rejection', reason }));
-});
-process.on('uncaughtException', (error) => {
-  console.error(JSON.stringify({ level: 'error', message: 'Uncaught exception', error: error.message }));
-  process.exit(1);
-});
+process.on('SIGINT', () => void shutdown('SIGINT'));
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
