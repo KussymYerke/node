@@ -1,8 +1,8 @@
 {
   "name": "university-services-backend",
-  "version": "0.15.0",
+  "version": "0.19.0",
   "private": true,
-  "description": "Учебный production-like backend для Admission & Dorm. Состояние проекта: до 15 июля 2026 включительно.",
+  "description": "Учебный production-like backend для Admission & Dorm. Состояние проекта: до 19 июля 2026 включительно.",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",

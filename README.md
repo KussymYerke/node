@@ -1,4 +1,4 @@
-# University Services Backend — до 15 июля включительно
+# University Services Backend — до 19 июля включительно
 
 Учебный production-like backend для подготовки к работе с Admission & Dorm. Стек: Node.js, TypeScript, Express, Zod, PostgreSQL 16, Docker Compose, Vitest.
 
@@ -139,3 +139,12 @@ tests/
 - `database/init/002_seed.sql` — учебные данные.
 - `docs/database-schema.md` — объяснение связей и ограничений.
 - `docs/day-15-checklist.md` — Definition of Done.
+
+
+## Обновления 16–19 июля
+
+- **16 июля:** SQL-практика: JOIN, GROUP BY, агрегаты, pagination.
+- **17 июля:** typed Repository/Data Mapper поверх `pg`; applications CRUD теперь работает с PostgreSQL, а не с массивом.
+- **18 июля:** SQL migrations и связи One-to-Many / optional relations.
+- **19 июля:** ACID-транзакция при смене статуса и запись истории.
+
